@@ -1,0 +1,70 @@
+version: '3.8'
+
+services:
+  # HR Platform - 管理中心（带 Docker 权限 + Bridge）
+  ray-hr:
+    build:
+      context: ./hr-container
+      dockerfile: Dockerfile
+    container_name: ray-hr
+    hostname: ray-hr
+    volumes:
+      # 关键：Docker Socket 让 HR 可以管理其他容器
+      - /var/run/docker.sock:/var/run/docker.sock
+      # HR 持久化数据
+      - ./data/hr/openclaw:/root/.openclaw
+      - ./data/hr/agents:/root/.openclaw-agents
+      # 共享目录
+      - ./shared:/shared
+      # 日志
+      - ./logs/hr:/var/log
+    ports:
+      # OpenClaw Gateway - 接收 CEO 连接
+      - "18790:18790"
+      # Agent Bridge Server - 接收 CEO 命令
+      - "8080:8080"
+    environment:
+      - AGENT_ID=ray-hr
+      - AGENT_ROLE=hr-platform
+      - DOCKER_HOST=unix:///var/run/docker.sock
+      # Bridge 配置
+      - BRIDGE_AUTH_TOKEN=ray-corp-secret-2024
+      - BRIDGE_PORT=8080
+    group_add:
+      - docker
+    networks:
+      - ray-corp-network
+    restart: unless-stopped
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # WebDAV Server（文件共享）
+  webdav:
+    image: bytemark/webdav
+    container_name: ray-webdav
+    volumes:
+      - ./shared:/var/lib/dav
+    environment:
+      - AUTH_TYPE=Basic
+      - USERNAME=${WEBDAV_USERNAME:-raycorp}
+      - PASSWORD=${WEBDAV_PASSWORD:-raycorp2024}
+    ports:
+      - "8088:80"
+    networks:
+      - ray-corp-network
+    restart: unless-stopped
+
+networks:
+  ray-corp-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# 注意：Work 部门容器由 HR 动态创建管理，不在 docker-compose 中定义
+# HR 启动后会自动创建：ray-work-game, ray-work-test, ray-work-ai-rd, ray-work-qa-ci

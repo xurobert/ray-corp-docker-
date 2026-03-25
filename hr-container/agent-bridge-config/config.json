@@ -1,0 +1,16 @@
+{
+  "agent_id": "ray-hr",
+  "bridge_auth_token": "ray-corp-secret-2024",
+  "peers": {
+    "ray-ceo": "http://host.docker.internal:8080",
+    "ray-work-game": "http://ray-work-game:8081",
+    "ray-work-test": "http://ray-work-test:8082",
+    "ray-work-ai-rd": "http://ray-work-ai-rd:8083",
+    "ray-work-qa-ci": "http://ray-work-qa-ci:8084"
+  },
+  "openclaw_api": {
+    "base_url": "http://localhost:18790",
+    "auth_type": "bearer",
+    "token": ""
+  }
+}

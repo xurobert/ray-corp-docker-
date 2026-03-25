@@ -1,0 +1,25 @@
+# 忽略数据和日志
+data/
+logs/
+shared/
+
+# 忽略环境变量
+.env
+
+# 忽略临时文件
+*.log
+*.tmp
+*.bak
+*~
+
+# 忽略 Python 缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 忽略 macOS 文件
+.DS_Store
+
+# 忽略 IDE 配置
+.vscode/
+.idea/
